@@ -10,7 +10,7 @@
       "left": 424.92,
       "attrs": {}
     },
-    { "type": "wokwi-mpu6050", "id": "imu1", "top": 230.4, "left": 240, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu1", "top": 195.82, "left": 194.32, "attrs": {} },
     {
       "type": "board-ssd1306",
       "id": "oled1",
@@ -24,7 +24,8 @@
       "top": 501.58,
       "left": 698.48,
       "attrs": { "color": "green", "xray": "1" }
-    }
+    },
+    { "type": "wokwi-neopixel", "id": "rgb1", "top": 399.7, "left": 815, "attrs": {} }
   ],
   "connections": [
     [ "imu1:VCC", "esp1:3V3", "red", [ "v0" ] ],
@@ -36,7 +37,10 @@
     [ "oled1:SCL", "esp1:22", "green", [ "v0" ] ],
     [ "oled1:SDA", "esp1:21", "green", [ "v0" ] ],
     [ "btn1:1.l", "esp1:4", "green", [ "h0" ] ],
-    [ "btn1:2.l", "esp1:GND.1", "green", [ "h0" ] ]
+    [ "btn1:2.l", "esp1:GND.1", "green", [ "h0" ] ],
+    [ "rgb1:VDD", "esp1:3V3", "red", [ "h0" ] ],
+    [ "rgb1:VSS", "esp1:GND.1", "black", [ "v0" ] ],
+    [ "rgb1:DIN", "esp1:5", "black", [ "h0" ] ]
   ],
   "dependencies": {}
 }
