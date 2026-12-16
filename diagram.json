@@ -25,7 +25,21 @@
       "left": 698.48,
       "attrs": { "color": "green", "xray": "1" }
     },
-    { "type": "wokwi-neopixel", "id": "rgb1", "top": 399.7, "left": 815, "attrs": {} }
+    { "type": "wokwi-neopixel", "id": "rgb1", "top": 399.7, "left": 815, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 466.8,
+      "left": 253.4,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 551.15,
+      "left": 297.6,
+      "attrs": { "value": "220000" }
+    }
   ],
   "connections": [
     [ "imu1:VCC", "esp1:3V3", "red", [ "v0" ] ],
@@ -40,7 +54,10 @@
     [ "btn1:2.l", "esp1:GND.1", "green", [ "h0" ] ],
     [ "rgb1:VDD", "esp1:3V3", "red", [ "h0" ] ],
     [ "rgb1:VSS", "esp1:GND.1", "black", [ "v0" ] ],
-    [ "rgb1:DIN", "esp1:5", "black", [ "h0" ] ]
+    [ "rgb1:DIN", "esp1:5", "black", [ "h0" ] ],
+    [ "esp1:GND.1", "led1:C", "black", [ "h-93.53", "v23.02" ] ],
+    [ "r1:1", "led1:A", "green", [ "v0" ] ],
+    [ "esp1:19", "r1:2", "green", [ "h0" ] ]
   ],
   "dependencies": {}
 }

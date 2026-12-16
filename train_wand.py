@@ -90,18 +90,18 @@ static const float W1[{W1.shape[0]}][{W1.shape[1]}] = {{
   {fmt_2d(W1)}
 }};
 
-static const float B1[{b1.shape[0]}] = {{ {fmt_1d(b1)} }};
+static const float BIAS1[{b1.shape[0]}] = {{ {fmt_1d(b1)} }};
 
 static const float W2[{W2.shape[0]}][{W2.shape[1]}] = {{
   {fmt_2d(W2)}
 }};
 
-static const float B2[{b2.shape[0]}] = {{ {fmt_1d(b2)} }};
+static const float BIAS2[{b2.shape[0]}] = {{ {fmt_1d(b2)} }};
 
 inline int predictSpell(const float input[{X.shape[1]}]) {{
   float hidden[{W1.shape[1]}];
   for (int j = 0; j < {W1.shape[1]}; j++) {{
-    float sum = B1[j];
+    float sum = BIAS1[j];
     for (int i = 0; i < {X.shape[1]}; i++) {{
       sum += input[i] * W1[i][j];
     }}
@@ -111,7 +111,7 @@ inline int predictSpell(const float input[{X.shape[1]}]) {{
   int bestIdx = 0;
   float bestScore = -1e9f;
   for (int k = 0; k < {W2.shape[1]}; k++) {{
-    float sum = B2[k];
+    float sum = BIAS2[k];
     for (int j = 0; j < {W1.shape[1]}; j++) {{
       sum += hidden[j] * W2[j][k];
     }}
