@@ -27,10 +27,6 @@ void sendPacket(float ax, float ay, float az, float gx, float gy, float gz, int 
   pChar->notify();
 }
 
-void showSpell(const char* spell) {
-  Serial.println(spell);
-}
-
 void rumble(int ms) {
   digitalWrite(HAPTIC_PIN, HIGH);
   delay(ms);
