@@ -4,8 +4,9 @@
 #include <Adafruit_Sensor.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_NeoPixel.h>
-#include <wand_model.h>
+#include <NimBLEDevice.h>
 
+NimBLECharacteristic* pChar = nullptr;
 Adafruit_NeoPixel tip(1, 5, NEO_GRB + NEO_KHZ800);
 Adafruit_MPU6050 mpu;
 
@@ -18,6 +19,14 @@ void setTip(uint8_t r, uint8_t g, uint8_t b) {
   tip.show();
 } 
 
+void sendPacket(float ax, float ay, float az, float gx, float gy, float gz, int btn) {
+  if (!pChar) return;
+  char buf[64];
+  snprintf(buf, sizeof(buf), "%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d", ax, ay, az, gx, gy, gz, btn);
+  pChar->setValue((uint8_t*)buf, strlen(buf));
+  pChar->notify();
+}
+
 void showSpell(const char* spell) {
   Serial.println(spell);
 }
@@ -28,12 +37,31 @@ void rumble(int ms) {
   digitalWrite(HAPTIC_PIN, LOW);
 }
 
+class WandCmdCallback : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo) override {
+    std::string val = pCharacteristic->getValue();
+    int r, g, b, ms;
+    if (sscanf(val.c_str(), "%d,%d,%d,%d", &r, &g, &b, &ms) == 4) {
+      setTip(r, g, b);
+      if (ms > 0) rumble(ms);
+    }
+  }
+};
+
 void setup() {
   pinMode(HAPTIC_PIN, OUTPUT);
   Serial.begin(115200);
   pinMode(BTN_PIN, INPUT_PULLUP);
   pinMode(IR_PIN, OUTPUT);
   Wire.begin(21, 22);
+  NimBLEDevice::init("metroWand");
+  NimBLEServer* pServer = NimBLEDevice::createServer();
+  NimBLEService* pService = pServer->createService("12345678-1234-1234-1234567890ab");
+  pChar = pService->createCharacteristic("abcd1234-1234-1234-1234567890ab", NIMBLE_PROPERTY::NOTIFY);
+  NimBLECharacteristic* pCmd = pService->createCharacteristic("dcba-4321-1234-1234-1234-1234567890ab", NIMBLE_PROPERTY::WRITE);
+  pCmd->setCallbacks(new WandCmdCallback());
+  pService->start();
+  NimBLEDevice::getAdvertising()->start();
   
   if (!mpu.begin()) {
     Serial.println("MPU6050 Not Found!");
@@ -55,40 +83,18 @@ void loop() {
 
   if (pressed) {
     if (!wasPressed) {
-      stepIdx = 0;
-      showSpell("Casting...");
       setTip(0, 100, 255);
       digitalWrite(IR_PIN, HIGH);
     }
 
-    if (stepIdx < 10) {
-      sensors_event_t a, g, temp;
-      mpu.getEvent(&a, &g, &temp);
-      int base = stepIdx * 6;
-      samples[base + 0] = a.acceleration.x;
-      samples[base + 1] = a.acceleration.y;
-      samples[base + 2] = a.acceleration.z;
-      samples[base + 3] = g.gyro.x;
-      samples[base + 4] = g.gyro.y;
-      samples[base + 5] = g.gyro.z;
-      stepIdx++;
-    }
+    sensors_event_t a, g, temp;
+    mpu.getEvent(&a, &g, &temp);
+    sendPacket(a.acceleration.x, a.acceleration.y, a.acceleration.z, g.gyro.x, g.gyro.y, g.gyro.z, 1);
+
   } else if (wasPressed) {
-    int spell = predictSpell(samples);
-    showSpell(SPELL_NAMES[spell]);
     digitalWrite(IR_PIN, LOW);
-    rumble(150);
-
-    if (spell == 0) {
-      if (lumosOn) { setTip(0, 0, 0); lumosOn = false; }
-      else         { setTip(255, 255, 255); lumosOn = true; }
-    } else if (spell == 1) setTip(255, 0, 0);
-    else if (spell == 2)   setTip(255, 180, 0);
-    else if (spell == 3)   setTip(0, 220, 255);
-    else if (spell == 4)   setTip(140, 0, 255);
-    else if (spell == 5)   setTip(0, 255, 0);
+    sendPacket(0, 0, 0, 0, 0, 0, 0);
   }
-
   wasPressed = pressed;
-  delay(80);
+  delay(20);
 }
